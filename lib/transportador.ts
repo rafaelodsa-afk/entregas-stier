@@ -27,7 +27,18 @@ const ALIASES_TRANSPORTADOR: Record<string, string> = {
   "rumax master - 2": "Rumax",
   contém: "Contém",
   contem: "Contém",
+  // Grafias que a planilha usou pro mesmo transportador, confirmadas com o
+  // Rafael. A chave é sempre minúscula, então "Dg oliveira" e "DG Oliveira"
+  // caem na mesma linha aqui.
+  rafinha: "Rafinha Transportes",
+  "rafinha transportes": "Rafinha Transportes",
+  "rafinha transporte": "Rafinha Transportes",
+  "rafinha tranposrtes": "Rafinha Transportes", // erro de digitação na planilha
+  "dg oliveira": "DG de Oliveira",
+  "dg de oliveira": "DG de Oliveira",
+  "rumax 2k": "Rumax",
   brothers: "Brothers",
+  brotrhers: "Brothers", // erro de digitação que apareceu na planilha
   eixo: "Eixo",
   "jonathan (frota própria - 170)": "Frota Própria – Jonathan",
   "jonathan (frota propria - 170)": "Frota Própria – Jonathan",
