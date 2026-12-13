@@ -85,10 +85,31 @@ const ALIASES_TRANSPORTADOR: Record<string, string> = {
 // digitado como "Frota Própria –  Murilo" (dois espaços) é o MESMO
 // transportador de "Frota Própria – Murilo", e essa diferença invisível já
 // deixou um motorista sem enxergar nenhum pedido dele.
+// A planilha escreve motorista da frota como "Nome (Frota Própria - Veículo)",
+// enquanto o login é sempre "Frota Própria – Nome". Enquanto isso dependia de
+// cadastrar cada motorista na lista de apelidos acima, todo motorista novo
+// entrava sem enxergar nenhum pedido até alguém perceber — aconteceu com o
+// Murilo e de novo com o Genilson. Esta regra resolve pelo formato, então
+// vale também pro próximo que entrar, sem precisar mexer em código.
+const PADRAO_MOTORISTA_FROTA = /^(.+?)\s*\(\s*frota\s+pr[óo]pria\s*[-–—]\s*[^)]*\)$/i;
+
 export function normalizarNomeTransportador(bruto: string): string {
   const aparado = bruto.trim().replace(/\s+/g, " ");
   const chave = aparado.toLowerCase();
-  return ALIASES_TRANSPORTADOR[chave] ?? aparado;
+
+  // Apelido explícito tem prioridade: é onde ficam as exceções conhecidas.
+  const alias = ALIASES_TRANSPORTADOR[chave];
+  if (alias) return alias;
+
+  const casado = aparado.match(PADRAO_MOTORISTA_FROTA);
+  if (casado) {
+    const nomeDoMotorista = casado[1].trim().replace(/\s+/g, " ");
+    // Sem nome antes do parêntese é veículo solto, e isso o apelido acima já
+    // mandou pro balde compartilhado — aqui só trata quando há motorista.
+    if (nomeDoMotorista) return `${PREFIXO_FROTA_PROPRIA} – ${nomeDoMotorista}`;
+  }
+
+  return aparado;
 }
 
 /**
