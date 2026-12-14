@@ -58,7 +58,7 @@ export default function UsuariosAdmin({ usuariosIniciais }: { usuariosIniciais: 
 
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  const [formEdicao, setFormEdicao] = useState({ nome: "", papel: "ANALISTA", tipoConta: "TRANSPORTADOR", transportadorNome: "" });
+  const [formEdicao, setFormEdicao] = useState({ nome: "", papel: "ANALISTA", podeCriarUsuarios: false, tipoConta: "TRANSPORTADOR", transportadorNome: "" });
   const [erroEdicao, setErroEdicao] = useState("");
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
 
@@ -184,6 +184,7 @@ export default function UsuariosAdmin({ usuariosIniciais }: { usuariosIniciais: 
     setFormEdicao({
       nome: usuario.nome,
       papel: usuario.papel,
+      podeCriarUsuarios: usuario.podeCriarUsuarios,
       tipoConta: usuario.tipoConta ?? "TRANSPORTADOR",
       transportadorNome: transportadorNome.startsWith(PREFIXO_FROTA_PROPRIA)
         ? transportadorNome.slice(PREFIXO_FROTA_PROPRIA.length)
@@ -205,6 +206,7 @@ export default function UsuariosAdmin({ usuariosIniciais }: { usuariosIniciais: 
         acao: "editar",
         nome: formEdicao.nome,
         papel: formEdicao.papel,
+        podeCriarUsuarios: formEdicao.papel === "ADMIN" ? formEdicao.podeCriarUsuarios : false,
       };
       // Os campos de transportador só vão quando o papel ESCOLHIDO é
       // transportador (não o antigo) — é isso que permite converter alguém
@@ -417,6 +419,18 @@ export default function UsuariosAdmin({ usuariosIniciais }: { usuariosIniciais: 
                           <option value="ADMIN">Admin</option>
                         </select>
                       </label>
+                      {/* Sem isto, virar admin não dava acesso à aba de
+                          Usuários — a permissão é separada do papel. */}
+                      {formEdicao.papel === "ADMIN" && (
+                        <label className="checkbox-linha">
+                          <input
+                            type="checkbox"
+                            checked={formEdicao.podeCriarUsuarios}
+                            onChange={(e) => setFormEdicao({ ...formEdicao, podeCriarUsuarios: e.target.checked })}
+                          />
+                          Pode gerenciar usuários (criar/desativar acessos)
+                        </label>
+                      )}
                       {formEdicao.papel === "TRANSPORTADOR" && (
                         <>
                           <label>

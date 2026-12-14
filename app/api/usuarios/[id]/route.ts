@@ -68,9 +68,16 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         return NextResponse.json({ erro: "Papel inválido" }, { status: 400 });
       }
       data.papel = papelNovo;
-      // Gerenciar usuários é permissão exclusiva de ADMIN — cai junto quando
-      // a pessoa deixa de ser admin, pra não ficar um acesso órfão.
-      if (papelNovo !== "ADMIN") data.podeCriarUsuarios = false;
+    }
+
+    // Gerenciar usuários é permissão exclusiva de ADMIN e NÃO vem junto com o
+    // papel: virar admin sem marcar isso deixa a pessoa sem a aba de
+    // Usuários, que foi o que aconteceu com o Ismael. Quem não é admin perde
+    // a permissão sempre, pra não sobrar acesso órfão.
+    if (papelNovo !== "ADMIN") {
+      data.podeCriarUsuarios = false;
+    } else if (body.podeCriarUsuarios !== undefined) {
+      data.podeCriarUsuarios = Boolean(body.podeCriarUsuarios);
     }
 
     if (papelNovo === "TRANSPORTADOR") {
